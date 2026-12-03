@@ -1511,8 +1511,9 @@ figure.cover {
   color: var(--global-text-color-light);
 }
 
-/* Wide tables scroll inside the article instead of widening the page on phones */
-.post article table {
+/* Wide Markdown tables scroll inside the article instead of widening the page on phones.
+   Theme tables (.table, e.g. the news list) keep their normal layout. */
+.post article table:not(.table) {
   display: block;
   max-width: 100%;
   overflow-x: auto;
