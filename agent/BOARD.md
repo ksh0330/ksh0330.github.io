@@ -5,12 +5,12 @@
 
 ## Now
 
-- Current slice: 7 — main 반영·배포·공개 페이지 확인 ([PLAN.md](PLAN.md))
+- Current slice: none — 슬라이스 1–7 완료 ([PLAN.md](PLAN.md))
 - Owner: agent session, 작업 브랜치 `claude/serene-feynman-4yl8gk`
 
 ## Next
 
-1. GitHub 접근 복구 후: `git push -u origin claude/serene-feynman-4yl8gk` → `git push origin HEAD:main` (fast-forward) → Actions `Deploy site` 확인 → 공개 페이지에서 신규 문구·요약 박스·CV 확인
+1. 사용자 답변(D5, Q1–Q4)을 받으면 해당 페이지와 PDF CV를 고친다.
 
 ## Blocked / waiting
 
@@ -32,12 +32,17 @@
 
 | ID | Severity | Summary | Status |
 |----|----------|---------|--------|
+| R5 | info | `Update TOCs` 워크플로가 외부 스크립트의 비인증 GitHub API 호출로 rate limit 실패 가능 | deferred: 배포와 무관, 사용자 판단 |
 | R1 | low | `_config.yml`의 `external_sources`(al-folio 데모 RSS)와 `/books`, `/people`, `/repositories` 데모 페이지가 남아 있음. 빌드가 외부 RSS에 의존 | deferred: 이번 범위 밖, 사용자 확인 후 정리 |
 | R2 | low | 같은 세션이 작성과 검토를 함께 수행 — 독립 리뷰 아님 | noted |
 | R3 | low | `.post article table` 규칙이 테마의 뉴스 표(`table.table`)까지 `display:block`으로 바꿈 (현재 내용에서는 시각 차이 없음) | fixed: `table:not(.table)`로 한정, 뉴스 표 `display:table` 확인 |
 | R4 | low | `agent/HANDOFF.md`가 push 이후에도 "push되지 않음"으로 기록 | fixed |
 
 ## Last verification
+
+- Deploy (2026-12-03): main `683cd17`, `Deploy site` run 47094992061 success (build, purgecss, deploy), `pages build and deployment` run 47095712292 success
+- Live https://ksh0330.github.io: Playwright 16 pages × 390/1280px → 32/32 pass (HTTP 200, new text present, removed figures absent, no overflow, no broken images). jQuery CDN load failure seen only because this sandbox cannot reach cdn.jsdelivr.net (curl 000); no script changes in this diff
+- `Update TOCs` run 47094992052 failed: GitHub API hourly rate limit in the third-party gh-md-toc script, triggered by README.md; not part of deployment, README has no TOC markers
 
 - Command: `JEKYLL_ENV=production bundle exec jekyll build --config _config.yml,<override: external_sources: []>` → exit 0
 - Links: 내부 검사 스크립트 0건(데모 페이지 제외), Velog 16/16 200, `git ls-remote` 13/13

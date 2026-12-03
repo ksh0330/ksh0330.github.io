@@ -42,8 +42,8 @@
 | A4 | 근거 없는 수치(8%, 0.2 s, 121 tests 등)가 사이트에서 제거된다 | `grep -r` on `_site` | met: 0건 |
 | A5 | 내부·외부 링크가 깨지지 않는다 | 내부: 빌드 결과 href 검사 스크립트, 외부: HTTP 상태 확인 | partial: 내부 0건(기존 데모 페이지 /books, /people 2건 제외), Velog 16/16 200, GitHub 저장소 13/13 존재; gritedu.kr·YouTube 2·LinkedIn은 네트워크 정책으로 미검증 |
 | A6 | 모바일(390px)에서 가로 스크롤 없이 읽힌다 | Playwright, `scrollWidth <= innerWidth`, 스크린샷 | met: 16페이지 × 390/1280px, purgecss 적용본 |
-| A7 | 커밋이 commit-guard를 통과하고 main에 배포된다 | `guard scan`, GitHub Actions 결과 | not started |
-| A8 | 공개 페이지(ksh0330.github.io)에 변경이 반영된다 | 배포 후 curl/Playwright로 신규 문구 확인 | not started |
+| A7 | 커밋이 commit-guard를 통과하고 main에 배포된다 | `guard scan`, GitHub Actions 결과 | met: 5 commits clean, main fast-forward `5649a01..683cd17`, Deploy site run 47094992061 success, Pages run 47095712292 success |
+| A8 | 공개 페이지(ksh0330.github.io)에 변경이 반영된다 | 배포 후 curl/Playwright로 신규 문구 확인 | met: 16 pages × 390/1280px, 32/32 (200, 신규 문구, 삭제 수치 없음, 넘침·깨진 이미지 0) |
 
 ## Slices
 
@@ -55,7 +55,7 @@
 | 4 | 신규 프로젝트(agent 도구, AX인재전쟁, RFID) | A3 | done |
 | 5 | CV HTML화, About, News, README | A2 | done |
 | 6 | 빌드·링크·모바일 검증 | A1, A5, A6 | done (A5 partial) |
-| 7 | 커밋·배포·공개 페이지 확인 | A7, A8 | todo |
+| 7 | 커밋·배포·공개 페이지 확인 | A7, A8 | done |
 
 ## Decisions
 
@@ -66,6 +66,7 @@
 | D3 | 출처가 서로 다르면 최신 포트폴리오·논문·저장소 순으로 따르고, 확인 안 되는 수치는 삭제 | 기존 CV 수치 유지 | 사용자가 정량적 성과의 정확성 확인을 요청 | delegated |
 | D4 | AI 활용 범위는 근거 문서가 있는 프로젝트에만 표기 | 모든 프로젝트에 추정 기재 | 추정 기재는 부정확할 위험 | delegated |
 | D5 | 포트폴리오 PDF는 사이트에 올리지 않음 | 다운로드 제공 | 공개 배포는 사용자 결정 | pending (user) |
+| D7 | Verified 표시를 위해 작성자를 바꾸거나 commit-guard를 완화하지 않음 | Claude 계정으로 재작성 | 사용자 지시 (2026-12-03) | user |
 | D6 | 배포는 작업 브랜치 push 후 main fast-forward | PR | 사용자가 커밋·배포까지 지시 | user |
 
 ## Risks
