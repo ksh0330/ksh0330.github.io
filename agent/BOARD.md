@@ -10,12 +10,13 @@
 
 ## Next
 
-1. 커밋 → `guard scan` → 작업 브랜치 push → main fast-forward push → Actions `Deploy site` 확인 → 공개 페이지 확인
+1. GitHub 접근 복구 후: `git push -u origin claude/serene-feynman-4yl8gk` → `git push origin HEAD:main` (fast-forward) → Actions `Deploy site` 확인 → 공개 페이지에서 신규 문구·요약 박스·CV 확인
 
 ## Blocked / waiting
 
 | Item | Waiting on | Since |
 |------|------------|-------|
+| push·배포 (A7, A8) | GitHub가 push를 403으로 거부: Claude GitHub App 미설치/미연결. 커밋 3개는 로컬에만 있음 | 2026-12-03 |
 | gritedu.kr, YouTube 2건, LinkedIn 링크 확인 | 이 세션 네트워크 정책 밖 (사용자 브라우저 확인 필요) | 2026-12-03 |
 
 ## Decisions needed from the user
