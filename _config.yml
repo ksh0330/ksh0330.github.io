@@ -175,6 +175,7 @@ kramdown:
 # Includes & excludes
 include: ["_pages", "_scripts", "assets/pdf", "assets/img", "_bibliography"]
 exclude:
+  - agent/
   - bin/
   - CONTRIBUTING.md
   - CUSTOMIZE.md

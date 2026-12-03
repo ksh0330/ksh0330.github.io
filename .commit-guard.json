@@ -1,0 +1,6 @@
+{
+  "$comment": "agent-kit commit-guard. Only the site owner may author or commit; default denied trailers apply.",
+  "allowed_authors": [
+    {"name": "Seunghyun Kim", "email": "sghn0330@gmail.com"}
+  ]
+}
