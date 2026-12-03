@@ -15,6 +15,9 @@ layout: default
   </header>
 
   <article>
+    {% if page.collection == 'projects' %}
+      {% include project_summary.liquid %}
+    {% endif %}
     {{ content }}
   </article>
 

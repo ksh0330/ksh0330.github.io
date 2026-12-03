@@ -88,6 +88,8 @@
       <a href="https://www.wikidata.org/wiki/{{ social[1] }}" title="Wikidata"><i class="fa-solid fa-barcode"></i></a>
     {% when 'wikipedia_id' %}
       <a href="https://wikipedia.org/wiki/User:{{ social[1] }}" title="Wikipedia"><i class="fa-brands fa-wikipedia-w"></i></a>
+    {% when 'velog_username' %}
+      <a href="https://velog.io/@{{ social[1] }}/posts" title="Velog"><i class="fa-solid fa-pen-nib"></i></a>
     {% when 'work_url' %}
       <a href="{{ social[1] }}" title="Work"><i class="fa-solid fa-briefcase"></i></a>
     {% when 'x_username' %}

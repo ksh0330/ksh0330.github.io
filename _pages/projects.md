@@ -2,10 +2,10 @@
 layout: page
 title: Projects
 permalink: /projects/
-description: Selected research and software projects.
+description: Software in live use, research, AI-assisted builds, and early embedded work. Each page starts with period, role, stack, AI use, and results.
 nav: true
 nav_order: 1
-display_categories: [Research & Real-Time AI, Applied AI & Software, AI-Assisted Playground]
+display_categories: [Applied AI & Software, Research & Real-Time AI, AI-Assisted Playground, Embedded & Early Work]
 horizontal: false
 ---
 
