@@ -2,7 +2,7 @@
 layout: about
 title: About
 permalink: /
-subtitle: AI & Software Engineer · Applied AI, Computer Vision, Software Systems
+subtitle: AI & Software Engineer · Computer Vision, Real-Time AI, Web Services in Production
 
 profile:
   align: right
@@ -46,12 +46,13 @@ I am interested in developing adaptive AI systems that allocate computation effi
 My goal is to build deployable AI systems that integrate perception, optimization, and decision-making into a unified pipeline.
 -->
 
-I build AI-powered software systems, from real-time perception and model inference to practical applications and production services. My background is in Electronics, Information & Communications Engineering.
+I build AI-powered software end to end, from real-time vision models to web services that people use every day. I studied Electronics, Information & Communications Engineering at Daejeon University (GPA 4.47 / 4.5, ranked 1st) and am now in the 16th cohort of SSAFY.
 
-- **Research:** first-author journal paper on lane-specific vehicle speed estimation and accident-risk classification (**89%** on model-intersection test videos, **5 ms** inference; speed estimation validated on real roads).
-- **ETRI:** a **5G-based EO/IR drone object detection system**, about **0.6 s** from video input to detection display in the test environment.
-- **Production:** built and operate the GRIT Edu LMS/CMS used by 242 students and 22 instructors.
+- **Live service:** built and operate the [GRIT Edu]({{ '/projects/grit-edu-lms/' | relative_url }}) academy LMS and CMS on my own: role-based access enforced in Firestore Security Rules, static hosting with serverless functions, **242** students and **22** instructors registered.
+- **Research:** a [first-author journal paper]({{ '/projects/lane-speed-risk-research/' | relative_url }}) on per-lane speed estimation and accident-risk classification (**0.89** accuracy, **5 ms** classification on model-intersection videos; **5.66 km/h** maximum speed error on real roads).
+- **ETRI:** [EO/IR drone object detection]({{ '/projects/eo-ir-drone-object-detection/' | relative_url }}) over private 5G, about **0.6 s** from capture to display; Best Paper Presentation Award, IEMEK 2024.
+- **Data you can trust:** in [RideSure]({{ '/projects/ridesure/' | relative_url }}) I rebuilt a Neo4j graph of 273,000 bus-load observations and showed "unknown" instead of numbers the data could not support.
 
-I am interested in AI software for **autonomous systems, drones, and intelligent applications**.
+I use AI coding agents daily and build tools that keep their work checkable: decisions, evidence, and clean Git history. Each project page states my role, how results were measured, and, where AI tools were involved, what they did. Details are in the [CV]({{ '/cv/' | relative_url }}), and longer write-ups in Korean are on [Velog](https://velog.io/@ksh0330/posts).
 
 ---

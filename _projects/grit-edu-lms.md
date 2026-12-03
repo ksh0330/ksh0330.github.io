@@ -1,93 +1,112 @@
 ---
 layout: page
-title: GRIT Edu LMS/CMS
-description: An academy website and management system for online courses, offline classes, users, and public content.
+title: GRIT Edu — Academy LMS & CMS
+description: A live academy website, LMS, and CMS with role-based access for members, students, parents, instructors, and staff, run on static hosting and serverless functions.
 img: assets/img/projects/gritedu-admin-dashboard.jpg
-importance: 3
+importance: 1
 category: Applied AI & Software
-keywords: [JavaScript, Firebase, Firestore, Cloudflare]
+keywords: [JavaScript, Firebase, Firestore Rules, Cloudflare]
 permalink: /projects/grit-edu-lms/
+period: Jun – Jul 2026 (build), operated since
+team: Solo, paid client project
+role: Requirements, planning, development, deployment, and operation
+stack: [JavaScript, Firebase Auth, Firestore & Security Rules, Cloud Functions, Cloudflare Pages, Cloudflare R2, PWA]
+ai_use: >-
+  ChatGPT, Cursor, and Codex for organizing requirements, implementation help, code review,
+  debugging, and test planning. I checked changes against the requirements, tested them on the
+  service, and made every release decision.
+highlights:
+  - "**242** students and **22** instructors registered; **13** published online courses and **69** offline classes (as of Nov 26, 2026)"
+  - "Target operating cost of **₩0/month** on static hosting and serverless functions"
+  - "Shared-Wi-Fi sign-up block fixed without removing abuse protection"
+links:
+  - name: Live site
+    url: https://gritedu.kr
+  - name: Code snapshot (GitHub)
+    url: https://github.com/ksh0330/gritedu-lms
+  - name: Development & operations (Velog, KR)
+    url: https://velog.io/@ksh0330/grit-edu-development-operations
+  - name: Course-completion records (Velog, KR)
+    url: https://velog.io/@ksh0330/grit-edu-course-completion
 ---
-
-**Client Web Project / LMS & CMS**
 
 ## Overview
 
-An academy requested a website that could support more than public information pages. The service also needed online courses, offline-class management, student and member accounts, instructor features, and administrator tools.
+An academy asked for more than a brochure site: online courses, offline-class management, accounts for students and parents, instructor tools, and an admin console. I built the public site and the management system as one service and have kept operating and improving it since launch.
 
-I organized the requirements and built the public website and management features as one service. The site is currently in use, so I continued to review and improve it after the first release.
+Three goals shaped the build:
 
-Because academy staff needed to update information without editing source code, content management was included alongside the course, class, and account features.
+1. **Minimal running cost** — static hosting and serverless functions, no always-on server
+2. **Promotion and real operations in one site** — public pages plus enrollment and class management
+3. **Keep existing channels** — the blog, social media, and KakaoTalk consultations stay where they already work
 
-I built the service under a paid contract in June–July 2026 and have continued to operate and improve it since. As of November 26, 2026, the service has **242 students** and **22 instructors** registered, **13 published online courses**, and **69 offline classes** in operation.
+{% include figure.liquid loading="eager" path="assets/img/projects/gritedu-admin-dashboard.jpg" title="GRIT Edu administrator dashboard" alt="Administrator dashboard showing 242 students, 22 instructors, 13 published online courses, 69 offline classes; the enrollment and assignment counts are masked" caption="Staff dashboard. Status counts load only when refreshed, to save database reads (Nov 2026; some counts masked)." max-width="860px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-{% include figure.liquid loading="eager" path="assets/img/projects/gritedu-admin-dashboard.jpg" title="GRIT Edu administrator dashboard" alt="Administrator dashboard showing 242 students, 22 instructors, 13 published online courses, 69 offline classes; the enrollment and assignment counts are masked" caption="Administrator dashboard. Status counts are loaded on demand to limit database reads (November 2026)." max-width="860px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+## Requirements: Director vs. Staff
 
-## What I Did
+The director wanted a site with no extra running cost that promoted the academy and was usable on day one. Staff wanted *less* work, were wary of a new system, and asked for a board, photo albums, and inquiries.
 
-- Built public pages for academy information, instructors, schedules, courses, and contact information
-- Implemented online-course and offline-class management
-- Added workflows for students, members and parents, instructors, and administrators
-- Built an administrator CMS for users, courses, classes, popups, and public website content
-- Used Firebase Authentication, Firestore, Cloud Functions, and Security Rules for login, data, and server-side tasks
-- Deployed static pages through Cloudflare Pages and used Cloudflare R2 for replaceable public images
+Instead of building everything or refusing, I **demoed a test page** that walked through each user's flow, **explained the extra budget and running cost** of each requested feature, and **agreed on scope** together:
 
-The layout and static assets are served by Cloudflare Pages. Firestore stores frequently updated service data, Cloud Functions handles selected server-side work, and R2 stores public images that administrators may replace.
+| Built into the site | Linked to existing channels | Automated |
+| --- | --- | --- |
+| Accounts and enrollment | Board, photos → blog and social media | Verification email sending and checking |
+| Class assignment and public timetable | Inquiries → KakaoTalk and phone | Parent–child account linking |
+| Promo pages and popups, edited by clicking | | Daily cleanup of expired records |
+| *Staff maintain it without a developer* | *No extra admin screens or cost* | *Cloud Functions; no staff action needed* |
 
-{% include figure.liquid path="assets/img/projects/gritedu-schedule.png" title="GRIT Edu public timetable" alt="Public timetable page with tabs for middle school and each high-school grade and a list of school-specific classes" caption="Public timetable page on the live site (November 2026)." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+## Role-Based Access and Per-User Screens
 
-{% include figure.liquid path="assets/img/projects/gritedu-admin-menu.jpg" title="GRIT Edu administrator menu" alt="Administrator menu grouped into account management, course and class management, and site management" caption="Administrator menu for accounts, courses and classes, site content, popups, and scheduled cleanup." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+{% include figure.liquid path="assets/img/projects/gritedu-schedule.png" title="Public timetable" alt="Public timetable page with tabs for middle school and each high-school grade" caption="Public timetable: no login, classes by school and grade." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-{% include figure.liquid path="assets/img/projects/gritedu-offline-classes.jpg" title="GRIT Edu offline class management" alt="Offline class management table with search filters and per-class actions; class names, schools, instructors and counts are masked" caption="Offline class management. Archiving hides a class while keeping its records; permanent deletion removes linked records." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+| Role | Sees |
+| --- | --- |
+| Member | Enrolled online courses, profile |
+| Student | Online courses, offline classes and schedule |
+| Parent | Linked children and their classes |
+| Instructor | Own courses and classes |
+| Staff | Accounts, courses, classes, site content |
 
-### Balancing Requests and Cost
+- **Role (RBAC).** Each role has its own account collection (`admins`, `students`, `members`, `instructorAccounts`); the role document decides the base scope.
+- **Server-side enforcement.** Firestore Security Rules decide access. Hiding a menu in the UI is not treated as protection.
+- **Per-resource authorization.** The same role can still be refused depending on its relation to the document: an instructor reaches only their own classes and students, a parent only the classes of an *actively linked* child, and only approved enrollees read a course's video URL.
 
-The academy staff wanted a video library, member management, text messaging, and payment features, because delivering videos and checking student status were spread across several tools. The director considered building everything from scratch an over-investment and preferred to improve existing work first.
+{% include figure.liquid path="assets/img/projects/gritedu-admin-menu.jpg" title="Administrator menu" alt="Administrator menu grouped into account management, course and class management, and site management" caption="Admin menu: accounts, courses and classes, site content, popups, image cleanup, and scheduled record cleanup." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-Instead of building every feature or rejecting the requests, I made a test page that walked through the administrator and user flows, and we decided together which tasks the site should handle. Staff can enter student information and deliver course videos with a click, and they edit the promotional pages and popups themselves. For the bulletin board and photo albums, I proposed linking the academy's existing blog and social media rather than building separate systems, and this was adopted.
+**Architecture.** Cloudflare Pages serves the pages; Firebase Auth handles login; Firestore and its Rules hold data and permissions; Cloud Functions run verification, account linking, and cleanup; Cloudflare R2 stores public images that staff replace from the CMS, so changing a popup image no longer means a redeploy. The site started on GitHub Pages and moved through Firebase Hosting to this setup.
 
-### Use of Generative AI
+## Troubleshooting: Shared Wi-Fi Blocked Sign-ups
 
-I used ChatGPT, Cursor, and Codex during development for organizing requirements, implementation assistance, code review, debugging, refactoring ideas, and test planning. I reviewed the suggested changes against the actual requirements, tested them in the service, and decided what should be revised or deployed.
+After launch, the academy reported that students could not sign up: several were blocked by the rate limit on their **first** attempt.
 
-I also used the tools to prepare deployment checklists, but I made the final release decision after reviewing the changes and giving feedback based on actual service behavior.
+- **Cause.** Verification requests were counted per public IP. Behind the academy router (NAT), every device shares one IP, so different students were added up as one requester.
+- **Fix.** Count per **email** (5 per hour) and per **network** as a secondary limit (30 per hour). A code is sent only if *both* are under the limit; if no usable IP is available, the email limit alone applies. A single combined key was rejected because changing either part would bypass it.
+- **Design.** The decision is a pure function separated from the database; reading and recording attempts happen in one transaction. Boundary-condition unit tests guard against regressions.
+- **Result.** Sign-up through verification was re-checked on the same shared network, and abuse protection for email sending stays in place.
 
-## Operation & Improvements
+## Keeping Database Reads Down
 
-After the site went into use, I noticed that Firestore reads and writes were increasing more than expected. Many values had initially been stored as dynamic data so that administrators could edit them easily, but public pages also had to read those values as traffic increased.
+Firestore bills by documents read. Many values had started as dynamic data so staff could edit them, which made every public page view read them. I separated rarely changing content from operational data, removed real-time listeners, narrowed admin queries, and made dashboard counts load only on request.
 
-I reviewed the code and database usage and separated frequently changed operational data from content that rarely changes. I removed unnecessary reads, writes, and real-time listeners, simplified several administrator queries, and moved cleanup work toward backend tasks. Queries and cleanup operations were also given clear limits.
+{% include figure.liquid path="assets/img/projects/gritedu-offline-classes.jpg" title="Offline class management" alt="Offline class management table with search filters and per-class actions; class names, schools, instructors and counts are masked" caption="Offline class management. Archiving hides a class but keeps its records; permanent deletion removes linked records." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-### Sign-up blocked on shared Wi-Fi
+## Course Progress That Survives Edits
 
-After a user inquiry, I found that students on the same Wi-Fi network were hitting the sign-up rate limit on their first attempt. Verification requests were counted mainly by public IP address, so different people behind one network looked like the same requester. Removing the limit would have made abuse possible, so I changed the rule to consider both the IP address and the email address, then confirmed that sign-up and verification worked on a shared network.
+A student who finished both videos of a course kept seeing 100% after staff added a third. Worse, videos were identified by position, so deleting one and adding another could attach an old completion to the new video.
 
-### Roles, access, and mobile use
+- Each video now keeps a **stable completion ID**. Existing videos get an ID derived from their old position the first time the course is edited, so earlier records stay valid without a bulk migration; new videos get a fresh unique ID.
+- Progress is recomputed as the intersection of the **current** video list and the completed IDs. A rounded 100% with one video left is shown as 99%.
+- Marking a video complete merges into the latest record inside a Firestore transaction, so two open tabs cannot overwrite each other.
 
-- Reworked screens that were hard to use on mobile
-- Checked parent–child account linking and per-student course access
-- Added draft, published, and archived states for online courses and approval-based enrollment, and verified the related Security Rules
-- When a course did not appear, separated display bugs from publish/archive state and permission problems
-- Added installable PWA support and restricted API key use to allowed domains
-- Hiding a menu does not block access, so I verified role-based read and write permissions in the Firestore Security Rules
-- Wrote an operations guide so administrators can update information without code changes
+## Other Operating Work
 
-{% include figure.liquid path="assets/img/projects/gritedu-site-cms.jpg" title="GRIT Edu site management CMS" alt="Site management screen with tabs for academy information, instructors, D-Day, and footer, and fields for the banner image and greeting text" caption="Site management CMS. Staff edit the academy introduction, instructors, D-Day, and footer without code changes." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+- Draft / published / archived states for courses and approval-based enrollment, with matching Security Rules
+- Installable PWA, checked through install and removal in Chrome
+- API key use restricted to allowed domains
+- An operations guide so staff can update content without code
 
-## Results
-
-- Live service with 242 students and 22 instructors registered, 13 published online courses, and 69 offline classes (November 2026)
-- Public academy website and role-based management pages are available in the live service
-- Online courses, offline classes, users, and public content can be managed through the administrator screens
-- Build checks and Firestore rules are used before deployment to catch missing assets and access problems
-
-Feedback from operation was used to revise both administrator workflows and the way public pages accessed data.
+{% include figure.liquid path="assets/img/projects/gritedu-site-cms.jpg" title="Site management CMS" alt="Site management screen with tabs for academy information, instructors, D-Day, and footer" caption="Site CMS: staff edit the introduction, instructors, D-Day, and footer themselves." max-width="820px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
 ## What I Learned
 
-I learned that a live web service requires attention to database usage and operating cost as well as feature development. Making every value dynamic is not always the best choice. Generative AI can speed up coding and review, but checking the requirements and testing the final behavior still require human decisions.
-
-## Links
-
-- [Live Website](https://gritedu.kr)
-- [Public Code (GitHub)](https://github.com/ksh0330/gritedu-lms)
+A live service is judged on running cost and on what staff can maintain without me, not only on features. Making every value dynamic was not free. AI tools sped up implementation and review, but the requirements check and the final test on the real service stayed with me.

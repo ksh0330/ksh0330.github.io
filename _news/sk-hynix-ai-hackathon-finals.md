@@ -6,4 +6,4 @@ inline: true
 related_posts: false
 ---
 
-Advanced to the finals of the SK hynix AI Hackathon 2026 (individual contest, COEX).
+Advanced to the finals of the **SK hynix AI Hackathon 2026** (individual; 200 finalists, COEX) and used two Codex sessions to [implement and review]({{ '/projects/agent-workflow-tools/' | relative_url }}).

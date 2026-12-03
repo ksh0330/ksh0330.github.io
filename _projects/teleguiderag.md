@@ -3,13 +3,27 @@ layout: page
 title: TeleGuideRAG — Telecom Technology Guide
 description: A RAG service that explains networking and telecom technologies with cited sources, side-by-side comparisons, and device connection checklists.
 img: assets/img/projects/teleguiderag-compare.png
-importance: 5
+importance: 6
 category: AI-Assisted Playground
 keywords: [RAG, LangGraph, ChromaDB, Streamlit, Networking]
 permalink: /projects/teleguiderag/
+period: Oct – Nov 2026
+team: Solo personal project
+role: Retrieval design, data pipeline, LangGraph flow, Streamlit UI, tests
+stack: [Python 3.12, Streamlit, LangGraph, ChromaDB, Sentence Transformers, OpenAI-compatible API]
+ai_use: >-
+  In the product, an LLM (any OpenAI-compatible API) writes answers only from retrieved
+  documents and cites them. Development used AI coding assistance.
+highlights:
+  - "**125** technology items and **140** Wikipedia pages, each with revision ID and license"
+  - "**225** document chunks from a fresh index of the bundled data"
+  - "**14** low-relevance documents excluded by the title-relevance gate in validation"
+links:
+  - name: GitHub
+    url: https://github.com/ksh0330/TeleGuideRAG
+  - name: Write-up (Velog, KR)
+    url: https://velog.io/@ksh0330/teleguiderag-topic-and-citations
 ---
-
-**Personal Project / Oct 2026**
 
 ## Overview
 
@@ -26,7 +40,7 @@ The app never scans a real network or changes device settings.
 - **Intent first:** the question is matched to technology items before retrieval, so a pinned item (e.g., IPv4) does not hijack an unrelated question (e.g., "What is TCP?")
 - **Two collections:** item metadata and document chunks live in separate ChromaDB collections with stable IDs, then are merged and de-duplicated
 - **Separate graph nodes:** LangGraph splits `retrieve` and `generate`; only the citation numbers that actually appear in the answer are linked as sources
-- **Grounded data:** 125 technology items and 140 Wikipedia pages, each recorded with revision ID, check date, and CC BY-SA 4.0 license in a source manifest
+- **Grounded data:** 125 technology items, 146 item-to-document links, and 140 Wikipedia pages, each recorded with revision ID, check date, and CC BY-SA 4.0 license in a source manifest
 
 {% include figure.liquid path="assets/img/projects/teleguiderag-citations.png" title="Cited sources" alt="TeleGuideRAG answer about TCP with three cited sources and Wikipedia revision numbers" caption="An answer about TCP. Each cited source shows its license and Wikipedia revision." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
@@ -43,7 +57,7 @@ The app never scans a real network or changes device settings.
 
 - Ran the app in Streamlit on Windows and checked it in Chrome with real model calls (TCP answer with citations, Wi-Fi 6/7 comparison)
 - Checked CIDR calculation, the camera checklist, diagram/SVG export, error states, and citation mapping
-- 10 unit tests passing; a fresh index of the public data produced 225 document chunks
+- Unit tests run without API keys or network, using a temporary in-memory index and mocked embeddings and chat responses; a fresh index of the bundled data produced 225 document chunks
 
 Retrieval accuracy, latency, and real camera connection success rates were not measured, and the item and chunk counts are data size, not quality metrics.
 
@@ -51,6 +65,3 @@ Retrieval accuracy, latency, and real camera connection success rates were not m
 
 Python 3.12, Streamlit, LangGraph, LangChain OpenAI client (any OpenAI-compatible API), ChromaDB, Sentence Transformers (`all-MiniLM-L6-v2`), MediaWiki API, Graphviz/SVG
 
-## Links
-
-- [GitHub Repository](https://github.com/ksh0330/TeleGuideRAG)

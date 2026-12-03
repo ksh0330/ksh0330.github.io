@@ -3,13 +3,32 @@ layout: page
 title: YouTube Live Transcript STT
 description: A Chrome extension that transcribes YouTube live audio in real time with a local Whisper server, even when no captions are available.
 img: assets/img/projects/youtube-live-stt-panel.png
-importance: 6
+importance: 7
 category: AI-Assisted Playground
 keywords: [Chrome Extension, faster-whisper, WebSocket, Streaming STT]
 permalink: /projects/youtube-live-stt/
+period: Aug – Nov 2026 (v0.1 – v0.4.4)
+team: Solo personal project
+role: Extension, streaming server, measurement, releases
+stack: [Chrome Extension (MV3), JavaScript, Python, FastAPI, WebSocket, faster-whisper, NLLB-200]
+ai_use: >-
+  Speech recognition and translation run on local models (faster-whisper, NLLB-200).
+  Development used AI coding assistance; every result on this page was measured with the real
+  server code and models.
+highlights:
+  - "**3.3 s** average time to commit a finished sentence (large-v3-turbo, GPU, sentence mode)"
+  - "Seek delay kept under **1 s** after the v0.4.4 reset fix (was up to 484 s)"
+  - "**64** Python and **11** Node tests on every push (GitHub Actions)"
+links:
+  - name: GitHub
+    url: https://github.com/ksh0330/youtube-live-transcript-stt
+  - name: Latest release
+    url: https://github.com/ksh0330/youtube-live-transcript-stt/releases/latest
+  - name: Write-up (Velog, KR)
+    url: https://velog.io/@ksh0330/youtube-live-transcript-stt
+  - name: Windows CUDA DLL fix (Velog, KR)
+    url: https://velog.io/@ksh0330/windows-faster-whisper-cuda-dll
 ---
-
-**Personal Project / Aug 2026**
 
 ## Overview
 
@@ -76,8 +95,3 @@ CER here is only for comparing settings on the same synthetic clip; it does not 
 ## Tech Stack
 
 Chrome Extension (Manifest V3, tabCapture, offscreen, side panel), JavaScript, Python, FastAPI, WebSocket, faster-whisper (CTranslate2), NLLB-200, GitHub Actions (64 Python and 11 Node tests on every push)
-
-## Links
-
-- [GitHub Repository](https://github.com/ksh0330/youtube-live-transcript-stt)
-- [Latest Release](https://github.com/ksh0330/youtube-live-transcript-stt/releases/latest)

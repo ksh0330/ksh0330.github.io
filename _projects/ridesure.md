@@ -1,46 +1,65 @@
 ---
 layout: page
 title: RideSure — Bus Boarding Likelihood
-description: A transit prototype that judges boarding likelihood from historical bus load data and compares alternative routes.
+description: A transit prototype that judges boarding likelihood from historical bus load data in a Neo4j graph and recommends alternative routes.
 img: assets/img/projects/ridesure-alternative.jpg
-importance: 4
+importance: 2
 category: Applied AI & Software
 keywords: [Neo4j, Knowledge Graph, FastAPI, Public Data]
 permalink: /projects/ridesure/
+period: Sep – Nov 2025 (contest), 2026 (personal rebuild)
+team: Contest team (team lead); rebuild done solo
+role: >-
+  Contest: problem definition, service planning, graph modeling direction, role division,
+  presentation. Rebuild: data model, stop verification, decision logic, tests
+stack: [Python, FastAPI, Neo4j 5, Kakao Maps, EXAONE (local, optional)]
+ai_use: >-
+  The post-contest rebuild was developed with AI coding assistance. In the product, a local
+  EXAONE model only explains a result in words; it never computes routes or congestion.
+highlights:
+  - "**Special Award**, 2025 DSC Platform University × KT Open Data Startup Challenge (team)"
+  - "**273,000** hourly load observations with fixed IDs and source provenance"
+  - "**43 / 53** B1 stop occurrences linked to official stops (41 automatic, 2 after review)"
+  - "**126** automated tests passing (pytest, Dec 2026)"
+links:
+  - name: GitHub
+    url: https://github.com/ksh0330/RideSure
+  - name: Write-up (Velog, KR)
+    url: https://velog.io/@ksh0330/ridesure-stop-occurrence
 ---
-
-**Team Project (Team Lead) / Public Data Challenge → Portfolio Rebuild**
 
 ## Overview
 
-Bus apps show when the next bus arrives, but not whether you can actually get on it. RideSure started from that gap: _"Can I take this bus, how crowded will it be, and is there a better option?"_
+Bus apps say when the next bus arrives, not whether you can get on it. At Daejeon Station, the B1 line starts with no information on passenger load or free seats, a full bus simply passes, and riders cannot tell whether to wait or switch routes.
 
-It began at the **2025 DSC Shared University × KT Open Data Startup Challenge** (Sept–Nov 2025) as an MVP for the B1 BRT line. After the contest, I rebuilt the data model, route validation, and decision logic as a reproducible portfolio project.
+RideSure answers _"Can I take this bus, how crowded will it be, and is there a better option?"_ It started as a team MVP at the 2025 DSC Platform University × KT Open Data Startup Challenge, and I later rebuilt the data model, validation, and decision logic on my own as a reproducible project.
 
-RideSure uses a historical in-vehicle load snapshot (2025-11-08). It is **not** a real-time service, and boarding likelihood is a categorical judgment based on relative congestion, not a boarding probability.
+It uses a historical in-vehicle load snapshot (2025-11-08). It is **not** real time, and boarding likelihood is a category, not a probability.
 
-{% include figure.liquid loading="eager" path="assets/img/projects/ridesure-alternative.jpg" title="Alternative route recommendation" alt="RideSure comparing a low-likelihood current route with a better alternative route" caption="The current route's boarding likelihood is low, so a route with more room is recommended." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+<div class="row">
+  <div class="col-md-7">
+    {% include figure.liquid loading="eager" path="assets/img/projects/ridesure-alternative.jpg" title="Alternative route recommendation" alt="RideSure comparing a low-likelihood current route with a better alternative route" caption="The current route rates low, so a route with more room is recommended." class="img-fluid rounded z-depth-1" %}
+  </div>
+  <div class="col-md-5">
+    {% include figure.liquid path="assets/img/projects/ridesure-transfer.jpg" title="Verified one-transfer route" alt="RideSure showing a one-transfer route at a verified shared stop" caption="A one-transfer route at a verified shared stop." class="img-fluid rounded z-depth-1" %}
+  </div>
+</div>
 
-## My Role
+## Contest Version vs. Rebuild
 
-As team lead during the contest, I handled problem definition and service planning, public-data relationship design, the knowledge-graph structure, role division, the direction for using a local SLM, discussions with industry mentors, result validation, and the final presentation. To check the guidance against reality, I rode the target buses at specific times and compared what the service said with actual conditions on board.
+The contest demo screen showed "boarding probability 70%" for the B1 bus. That number was demo copy, not something the data could support. The rebuild replaced it with a judgment the data does support:
 
-The team received the **Special Award** at the challenge (November 2025).
+- **Relative congestion.** For the same line, date, and hour, a load is placed in the percentile distribution of past observations: up to the 33rd percentile → spare, up to 67 → normal, up to 90 → crowded, above 90 → very crowded. These map to boarding likelihood high / medium / low / very low.
+- **No occupancy rate.** Vehicle capacity is not in the data, so the app never shows "% full".
+- **Missing is not zero.** No observation means "insufficient data", never an empty bus.
+- **Alternatives** are recommended only when they are at least one level better.
+- **Travel time and map geometry** come from Kakao transit only when line, boarding stop, alighting stop, and coordinates all match; transfer waiting time is never invented.
 
-## What It Does
+## Rebuilding the Graph
 
-- **Boarding likelihood:** converts relative congestion (spare / normal / crowded / very crowded) into a user-facing judgment (high / medium / low / very low), and reports "unknown" when data is insufficient
-- **Route comparison:** compares direct routes and verified one-transfer routes, and recommends an alternative only when it is at least one level better
-- **Travel time and map:** uses Kakao transit geometry and time only when the bus line, boarding and alighting stops, and coordinates all match; transfer waiting time is never invented
-- **Optional explanation:** a local EXAONE model can explain the result in natural language, but it never computes routes or congestion
+The three source CSVs hold 11,375 rows × 24 hourly values = **273,000** observations. The first version keyed observations by stop name and hour, which produced **83,688** colliding keys: direction, stop order, and repeated visits to the same stop were lost.
 
-## Rebuilding the Knowledge Graph
-
-The three historical CSV files contain 11,375 rows with 24 hourly load values each, which become **273,000** hourly observations.
-
-The first version identified observations by stop name and time. Analysis showed **83,688** colliding keys, so direction, stop order, and repeated visits to the same stop could not be preserved.
-
-I separated a physical `Stop` from a `StopOccurrence` (a specific visit within a route pattern) and linked observations to occurrences with provenance from the source file hash, row, and hour.
+I separated the physical `Stop` from a `StopOccurrence` (one visit within a route pattern, linked by `NEXT`). Each observation gets a fixed ID from the source file's SHA-256, row number, and hour, and an `ImportBatch` node records where it came from.
 
 | Entity | Count |
 | --- | ---: |
@@ -50,24 +69,26 @@ I separated a physical `Stop` from a `StopOccurrence` (a specific visit within a
 | StopOccurrence | 11,375 |
 | LoadObservation | 273,000 |
 
-## Verifying Official Stops
+## Two Stations Called "Daejeon Station"
 
-Historical stop names were not merged with current official (TAGO) stops by name alone. A link was stored only when the route ID, direction, full stop order, and neighboring stops agreed. For B1, **43 of 53** occurrences were verified (41 automatically, 2 after manual review); the remaining 10 were left unmapped rather than forced.
+The historical CSV has no official stop IDs, so stops must be matched to the official TAGO route by name and order. B1 is a loop that passes "Daejeon Station" twice, at two different physical stops (`DJB8007412` outbound, `DJB8001420` inbound). Matching by name merges them into one.
 
-One-transfer routes are allowed only when two route patterns share the same verified official stop, so the service never connects routes based on name similarity or distance alone.
+- **Approach.** Align the historical stop sequence with the official route sequence using the **longest common subsequence (LCS)**.
+- **Rule.** Link an ID only when the stop sits at the same position in *every* optimal alignment; if the alignments disagree, leave it unlinked.
+- **Result.** Comparing only previous/next neighbours linked 17 of 53 B1 occurrences automatically (one differing neighbour made it undecidable). Whole-route alignment linked **41**; two more were linked after manual review, for **43 of 53**. The remaining 10 stay unlinked for lack of evidence.
 
-{% include figure.liquid path="assets/img/projects/ridesure-transfer.jpg" title="Verified one-transfer route" alt="RideSure showing a one-transfer route between two bus lines at a verified shared stop" caption="A verified one-transfer route. Only bus travel time is summed when the full itinerary cannot be verified." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+One-transfer routes are allowed only where two route patterns share the **same verified official stop**, so transfers never rely on name similarity or distance.
 
 ## Validation
 
+- **126** automated tests pass with mocks and fixtures, no Neo4j or API keys needed (`python -m pytest -q`, re-run Dec 3, 2026); GitHub Actions runs the same suite on every push
 - Clean-room rebuild from a fresh clone, new virtual environment, and empty Neo4j volume
-- Graph integrity checks (orphans, provenance, sequence, coordinates) all at zero errors
-- 121 automated tests plus frontend contract and JavaScript checks
+- Graph integrity checks (orphans, provenance, sequence, coordinates) with zero errors
+
+## My Role in the Contest
+
+As team lead I defined the problem and the service plan, set the direction of modelling lines, stops, and stop order in Neo4j, used the CSV stop order to separate loop segments, divided roles, and gave the presentation. I also rode the target buses at specific times to compare the service's guidance with actual conditions on board.
 
 ## What I Learned
 
-The hardest problems were in the data, not the model. Choosing the right identity for each observation decided whether routes, transfers, and congestion could be trusted. I also learned to show "unknown" instead of filling gaps with numbers that the data cannot support.
-
-## Links
-
-- [GitHub Repository](https://github.com/ksh0330/RideSure)
+The hardest problems were in the data, not the model: choosing the right identity for an observation decided whether routes, transfers, and congestion could be trusted. Showing "unknown" was better than filling a gap with a number the data could not support.

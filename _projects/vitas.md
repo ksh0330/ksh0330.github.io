@@ -1,70 +1,73 @@
 ---
 layout: page
-title: VITAS — Vision AI Traffic Accident Prevention
-description: A vision-based intersection system for vehicle detection, speed estimation, and accident-risk classification.
-img: assets/img/projects/vitas-monitoring-ui.png
-importance: 2
+title: VITAS — Intersection Risk Alert Prototype
+description: A model-intersection prototype that shows tracked vehicles, speed, and risk on a monitoring screen and drives an LED and buzzer alert over TCP.
+img: assets/img/projects/vitas-demo-screen.jpg
+importance: 5
 category: Research & Real-Time AI
-keywords: [YOLOv8, BEV, Speed Estimation, MLP]
+keywords: [YOLOv8, PyQt, TCP, Arduino]
 permalink: /projects/vitas/
+period: 2024
+team: 3-person team (capstone design and competitions)
+role: >-
+  PyQt monitoring screen; connecting a teammate's TCP code to the main analysis loop;
+  alert device circuit, LED library choice, soldering, lighting code, and hardware tests
+stack: [Python, YOLOv8, OpenCV, PyQt5, TCP sockets, Arduino]
+highlights:
+  - "**AIoT Service Design Grand Prize** and **Capstone Design Grand Prize** (team, 2024)"
+  - "**Hanium ICT Contest** finalist (team, 2024)"
+  - "One risk state drives both the screen and the alert device, so they cannot disagree"
+links:
+  - name: Demo video
+    url: https://www.youtube.com/watch?v=Ftj3xZvBPxM
+  - name: GitHub (project hub)
+    url: https://github.com/ksh0330/Project-VITAS
+  - name: Hanium prototype code
+    url: https://github.com/ksh0330/2024_Hanium_ICT_Contest
+  - name: Write-up (Velog, KR)
+    url: https://velog.io/@ksh0330/vitas-intersection-alert-prototype
+  - name: Underlying research
+    url: /projects/lane-speed-risk-research/
 ---
-
-**Undergraduate Research / Academic Project**
 
 ## Overview
 
-VITAS is a Vision AI project that uses intersection CCTV video to detect vehicles, estimate their speed, and classify accident-risk situations. It began as undergraduate research and was later extended into capstone and competition prototypes.
+My [undergraduate research]({{ '/projects/lane-speed-risk-research/' | relative_url }}) produced vehicle positions, speeds, and a risk class from intersection video. VITAS asked the next question: can a person watching the screen read that result immediately, and does the same risk state reach a physical alert at the intersection?
 
-The final system connected vehicle detection and tracking, lane-specific coordinate transformation, speed estimation, and three risk classes: **safe**, **caution**, and **danger**.
+Three of us built it as a capstone and competition prototype on the model intersection.
 
-{% include figure.liquid loading="eager" path="assets/img/projects/vitas-system-architecture.png" title="VITAS system overview" alt="VITAS system connecting CCTV analysis, risk classification, monitoring, and alerts" caption="VITAS connects CCTV analysis with monitoring and a prototype alert system." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+{% include figure.liquid loading="eager" path="assets/img/projects/vitas-demo-screen.jpg" title="VITAS demo" alt="Monitoring screen with the CCTV view, tracked vehicles, a risk label, the vehicle's front camera, and a judgment log" caption="Demo frame: the CCTV monitoring screen I built, the vehicle's front camera, and the judgment log." max-width="860px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-## Problem
+## System Flow
 
-The first speed-estimation version used pixel movement inside a fixed region and required manual distance calibration. Because objects appear at different sizes depending on their position in the camera view, the same pixel movement does not always represent the same real-world distance.
+```text
+Camera → YOLOv8 tracking → per-lane coordinates and speed → risk judgment (rule-based)
+                                                             ├→ PyQt monitoring screen
+                                                             └→ TCP → Arduino alert (LED + buzzer)
+```
 
-The project also needed a risk model that used information directly related to an accident. Instead of classifying the complete video alone, the research used each vehicle's estimated position and speed.
+- **Monitoring screen (mine).** I attached the research code's detection, tracking, and speed calculation to PyQt, so tracked vehicles, estimated speed, and risk state appear on the video frame, with per-region tables of track ID, class, position, and speed.
+- **One source of truth.** A teammate wrote the TCP socket code; I connected it to the analysis loop at the point where the screen is updated. Computing risk once and passing the same state to both the screen and the device means a change in the rule is made in one place, and if the screen changes but the alert does not, the fault is in transmission or reception.
+- **Message framing.** TCP does not guarantee that one send is read as one chunk, so each state message is newline-terminated and the receiver parses one line at a time.
+- **Alert device (mine).** I built the circuit, chose the LED library, soldered it, and wrote the lighting code: green for safe, yellow for caution, red plus buzzer for danger.
 
-Separate coordinate transformations were used because the lanes appeared with different directions and perspectives in the CCTV view.
+{% include figure.liquid path="assets/img/projects/vitas-alarm-states.jpg" title="Alert device states" alt="The alert device lit green, yellow, and red" caption="Alert device states: safe (green), caution (yellow), danger (red with buzzer)." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-## What I Did
+## Rule-Based Judgment in the Demo
 
-- I implemented vehicle detection and tracking with YOLOv8.
-- I applied separate Bird's-Eye View coordinate transformations to the lanes because each lane had a different perspective in the CCTV image.
-- I calculated vehicle positions and speeds from the transformed tracking coordinates.
-- I developed and evaluated an MLP classifier for safe, caution, and danger situations.
-- I integrated the research code into a PyQt monitoring interface. The team later connected the risk result to a TCP and Arduino alert prototype.
+The research evaluated an MLP classifier. The public Hanium demo build uses a **separate, simpler rule**: when two vehicles approach the crossing area, the gap between their positions decides the risk state. This kept the live demo predictable. The two should not be confused: the 0.89 accuracy belongs to the research MLP, not to this rule.
 
-I tested the stages together so that changes in tracking or coordinate conversion could be checked against the final speed and risk results.
+{% include figure.liquid path="assets/img/projects/vitas-system-architecture.png" title="VITAS system overview" alt="VITAS system connecting CCTV analysis, risk classification, monitoring, and alerts" caption="System overview used in the competition materials." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-{% include figure.liquid path="assets/img/projects/vitas-lane-bev.png" title="Lane-specific coordinate transformation" alt="Separate BEV transformations and speed estimation for two intersection lanes" caption="Each lane uses its own coordinate transformation before speed estimation." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
+## What Was Verified
 
-## Prototype
+| Flow | Checked in the demo |
+| --- | --- |
+| Video analysis → PyQt | Tracking, speed, and risk state followed moving model vehicles |
+| Risk state → device | LEDs changed with the analysis result; the buzzer sounded in the danger state |
 
-The PyQt interface displayed tracked vehicles, estimated speed, and risk information in one screen. The competition prototype also sent the risk state to an Arduino that controlled LEDs and a buzzer.
-
-This work was tested in a simulated intersection and road-test environment. It was not a deployed traffic-control system.
-
-{% include figure.liquid path="assets/img/projects/vitas-monitoring-ui.png" title="VITAS monitoring prototype" alt="PyQt interface showing tracked vehicles and risk information in the test environment" caption="PyQt monitoring interface used in the test environment." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
-
-## Results
-
-- **89% accident-risk classification accuracy** with the YOLOv8 and MLP method on the model-intersection test videos (GRU baseline: 64%)
-- **5 ms inference time** for the MLP classifier, about 224x faster than the video-classification baseline (1,120 ms)
-- Speed estimation validated separately on real roads, with a maximum error of **5.66 km/h**
-- First-author journal publication (2025)
-- **Hanium ICT Contest Finalist**, **Capstone Design Grand Prize**, and **AIoT Service Design Grand Prize** as team results
-
-The paper also compared the method with GRU and InceptionV3 baselines. The selected MLP approach provided the best balance of accuracy and inference time in the experiment.
+Everything above ran on the school's model intersection. Real-road testing was limited to speed estimation in the research. Alert accuracy and operating stability at a real intersection were not tested.
 
 ## What I Learned
 
-I learned that camera perspective and coordinate calibration can affect speed estimation as much as the detection model itself. Connecting detection, speed estimation, and classification also showed me how errors from one step can affect the following steps.
-
-## Links
-
-- [GitHub — Project VITAS](https://github.com/ksh0330/Project-VITAS)
-- [Publication search]({{ '/publications/' | relative_url }}#Classification%20of%20Accident%20Risk%20Situations%20based%20on%20Vehicle%20Speed%20Estimation%20through%20Lane-Specific%20Coordinate%20Transformation)
-- [Paper (PDF)]({{ '/assets/pdf/kim2025risk.pdf' | relative_url }})
-- [Demo Video — Hanium DreamUp](https://www.youtube.com/watch?v=Ftj3xZvBPxM)
-- Supporting repositories: [Speed Estimation](https://github.com/ksh0330/Speed-Estimation-YOLOv8) · [Research Experiments](https://github.com/ksh0330/24SummerResearch) · [Hanium Prototype](https://github.com/ksh0330/2024_Hanium_ICT_Contest)
+Splitting work across a team was easiest when the interface between parts was small: a single risk state, newline-framed, consumed by both the screen and the device.
