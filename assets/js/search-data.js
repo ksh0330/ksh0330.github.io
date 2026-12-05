@@ -113,7 +113,7 @@ ninja.data = [{
               window.location.href = "/projects/grit-edu-lms/";
             },},{id: "projects-jejuoneeyes-jeju-data-analysis-agent",
           title: 'JeJuOneEyes - Jeju Data Analysis Agent',
-          description: "A natural-language data exploration agent for Jeju public data, built as a one-day team contest MVP.",
+          description: "A natural-language data exploration agent for Jeju public data, built by a two-person contest team in five hours.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/jejuoneyes/";
             },},{id: "projects-lab-occupancy-display-with-rfid",
@@ -143,7 +143,7 @@ ninja.data = [{
               window.location.href = "/projects/vitas/";
             },},{id: "projects-youtube-live-transcript-stt",
           title: 'YouTube Live Transcript STT',
-          description: "A Chrome extension that transcribes YouTube live audio in real time with a local Whisper server, even when no captions are available.",
+          description: "A Chrome extension for live YouTube captions, searchable transcripts, and subtitle exports with a local Whisper server.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/youtube-live-stt/";
             },},{
