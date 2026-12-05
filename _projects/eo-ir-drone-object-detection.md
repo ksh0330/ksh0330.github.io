@@ -10,8 +10,8 @@ permalink: /projects/eo-ir-drone-object-detection/
 period: Jul – Dec 2024
 team: Research intern, ETRI DNA+Drone Platform Research Center
 role: >-
-  EO/IR data sorting and preprocessing, YOLOv9 training and inference validation.
-  The team provided the drone, 5G transmission, and test environment
+  EO/IR data preparation, sensor-specific YOLOv9 training, detection post-processing, and inference checks.
+  The team provided the drone, private 5G network, and GPU inference environment
 stack: [Python, YOLOv9, OpenCV, TensorRT, 5G NR n79]
 highlights:
   - "**24** overlapping 640 × 640 patches per 4K EO frame"
@@ -30,7 +30,7 @@ links:
 
 During a research internship at the ETRI DNA+Drone Platform Research Center, I worked on a mission service in which a drone sends visible-light (EO) and thermal (IR) video to a server over a private 5G network (NR n79), and the server detects objects with YOLOv9: people in daytime, and heat-emitting objects such as drones at night.
 
-My part was the input side and the models: sorting and preprocessing EO and IR data, training a YOLOv9 model for each sensor, and validating inference.
+The research team set up the cameras, private network, media server, and TensorRT inference environment. I prepared the two sensor datasets, trained a YOLOv9 model for each, and checked the detections before and after they were mapped back to the video.
 
 ## Problem
 
@@ -46,7 +46,8 @@ Both sensors had to become a 640 × 640 model input, but the right way to get th
 
 - **EO slicing.** Each 4K frame is cut 6 × 4 into **24 patches of 640 × 640**. Vertically neighbouring patches overlap by 640 × 100 px, so an object on a tile boundary still falls fully inside a neighbour.
 - **IR padding.** The missing 640 × 128 region is filled by **linear interpolation**, which keeps the original aspect ratio. Detections are mapped back to source coordinates with the padding offset.
-- **Per-sensor YOLOv9.** EO and IR are trained and deployed as separate models instead of forcing one preprocessing onto both.
+- **Post-processing.** I mapped the visible-light detections back to the original 4K frame and kept the higher-confidence box when overlapping patches detected the same object. For thermal video, I discarded detections in the added padding.
+- **Per-sensor YOLOv9.** Each model was trained on data prepared for its sensor and deployed to the test inference system.
 - **Batching.** Slicing multiplies the number of inputs per frame. The system minimized batch size to avoid batching overhead on the time to a visible result, and the inference configuration used TensorRT.
 - **Measuring the whole path.** In team tests I separated what each time measurement covered: input preparation, inference, and display.
 
@@ -62,10 +63,6 @@ Both sensors had to become a 640 × 640 model input, but the right way to get th
 ## Results
 
 - About **0.6 s** from the lens capturing a scene to the detection being displayed, measured in the 5G test environment in both day and night runs
-- Paper at the **2024 Fall Conference of IEMEK**, which received the **Best Paper Presentation Award**
+- First-author paper and presentation at the **2024 Fall Conference of IEMEK**, which received the **Best Paper Presentation Award**
 
 The 0.6 s is one end-to-end number from that configuration. It does not break down per-stage latency or show variation over long runs, and it is not a commercial deployment result.
-
-## What I Would Do Next
-
-Log preprocessing, transfer, inference, and display time per frame, and look at how small-object detection and latency change together when the slicing changes. That would explain *why* the total moves, not only that it does.

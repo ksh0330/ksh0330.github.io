@@ -49,9 +49,11 @@ Two more things made a single fix impossible:
 
 {% include figure.liquid path="assets/img/projects/vitas-lane-bev.png" title="Lane-specific coordinate transformation" alt="Two intersection lanes, each warped by its own perspective transform into a rectangular top-down window" caption="Lanes A and B are each transformed into their own rectangular window (A′, B′) before speed is measured." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
-## Data
+## Data and Model Selection
 
-I filmed every scenario on a 1/10-scale model intersection with robot vehicles, so that dangerous situations could be staged repeatedly and safely.
+As first author, I collected and labeled the data, implemented the video-to-speed pipeline, defined the risk categories and features, and compared the classifiers. The study used the lab's model intersection. I filmed robot vehicles there so the same scenarios could be staged repeatedly at 1/10 scale.
+
+During development I tried smoothing the speed estimates, which made them react too slowly to changes. I switched to dropping outlying readings so that momentary tracking jumps would have less effect.
 
 {% include figure.liquid loading="eager" path="assets/img/projects/research-model-intersection.jpg" title="Model intersection" alt="Two robot cars on a 1/10-scale model intersection with tracking boxes" caption="1/10-scale model intersection with robot vehicles, filmed for each risk situation." max-width="760px" class="img-fluid rounded z-depth-1 d-block mx-auto" %}
 
@@ -70,7 +72,7 @@ I filmed every scenario on a 1/10-scale model intersection with robot vehicles, 
 | Position & speed + GRU | 0.64 | 10 ms |
 | Video + Inception-v3 & GRU | 0.86 | 1,120 ms |
 
-The MLP was the most accurate and needed 1/224 of the classification time of the video model. Its main weakness was the **caution** class: with a small number of clips and a fuzzy boundary between caution and its neighbours, caution situations were the ones most often misclassified.
+I selected the MLP because it had the highest test accuracy and the shortest classification time. The **caution** class was the weakest in the confusion matrix.
 
 **Real-road speed check.** Speed estimation was validated separately on four real roads with measured sections of 20, 30, 40, and 50 m, at target speeds of 10, 20, and 30 km/h (12 conditions). The reference was the section-average speed read from the vehicle. The maximum absolute error was **5.66 km/h**, in the 50 m section (actual 28.34 km/h, estimated 34 km/h).
 
@@ -82,9 +84,5 @@ The MLP was the most accurate and needed 1/224 of the classification time of the
 - The real-road test checked speed only, not risk classification.
 - The reference points must be set again whenever a camera moves.
 - The 5 ms figure is the classifier alone. End-to-end latency from video input through detection, tracking, and transformation is a separate number.
-
-## What I Learned
-
-Camera geometry mattered as much as the detector. Measuring speed and judging risk also had to be validated separately: the model intersection told me how well risk was classified, and the real roads told me how close the transformed coordinates came to true speed.
 
 The same pipeline was later wired into a monitoring screen and an alert device in the [VITAS prototype]({{ '/projects/vitas/' | relative_url }}).
